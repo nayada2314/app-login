@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Auth App</title>
+    <!-- นำเข้า Tailwind CSS เพื่อช่วยตกแต่งหน้าตาให้สวยงามแบบ Mobile App -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex justify-center items-center h-screen">
+
+    <!-- กรอบจำลองหน้าจอมือถือ (Mobile Frame) -->
+    <div class="w-full max-w-sm h-[750px] bg-white rounded-[40px] shadow-2xl border-[8px] border-slate-800 overflow-hidden relative flex flex-col">
+        
+        <!-- แถบด้านบนจำลองลำโพงและกล้องหน้ามือถือ -->
+        <div class="absolute top-0 inset-x-0 h-6 bg-slate-800 flex justify-center items-center rounded-b-xl z-50">
+            <div class="w-20 h-3 bg-black rounded-full"></div>
+        </div>
+
+        <div class="p-6 pt-12 flex-1 flex flex-col justify-between overflow-y-auto">
+
+            <!-- ================= หน้าที่ 1: ล็อกอิน (Login Page) ================= -->
+            <div id="loginPage" class="flex-1 flex flex-col justify-center">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-indigo-600 mb-2">ยินดีต้อนรับ</h2>
+                    <p class="text-gray-500 text-sm">กรุณาเข้าสู่ระบบเพื่อใช้งาน</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input id="loginUser" type="text" placeholder="กรอกชื่อผู้ใช้" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">รหัสผ่าน (Password)</label>
+                        <input id="loginPass" type="password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition duration-300 shadow-md">เข้าสู่ระบบ</button>
+                </div>
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-600">ยังไม่มีบัญชีใช่ไหม? <span onclick="switchPage('registerPage')" class="text-indigo-600 font-semibold cursor-pointer underline">ลงทะเบียนที่นี่</span></p>
+                </div>
+            </div>
+
+            <!-- ================= หน้าที่ 2: ลงทะเบียน (Register Page) ================= -->
+            <div id="registerPage" class="hidden flex-1 flex flex-col justify-center">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-emerald-600 mb-2">สร้างบัญชีใหม่</h2>
+                    <p class="text-gray-500 text-sm">กรอกข้อมูลเพื่อลงทะเบียนเข้าใช้งาน</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อ-นามสกุล</label>
+                        <input id="regName" type="text" placeholder="ภาษาไทย หรือ อังกฤษ" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อผู้ใช้ (Username) สำหรับใช้ล็อกอิน</label>
+                        <input id="regUser" type="text" placeholder="ภาษาอังกฤษเท่านั้น" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">รหัสผ่าน (Password)</label>
+                        <input id="regPass" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:outline-none">
+                    </div>
+                    <button onclick="handleRegister()" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-semibold hover:bg-emerald-700 transition duration-300 shadow-md">ลงทะเบียน</button>
+                </div>
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-600">มีบัญชีอยู่แล้ว? <span onclick="switchPage('loginPage')" class="text-emerald-600 font-semibold cursor-pointer underline">กลับไปหน้าล็อกอิน</span></p>
+                </div>
+            </div>
+
+            <!-- ================= หน้าที่ 3: ตรวจสอบรายชื่อผู้ลงทะเบียน (Dashboard Page) ================= -->
+            <div id="dashboardPage" class="hidden flex-1 flex flex-col">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">รายชื่อผู้ลงทะเบียน</h2>
+                        <p class="text-xs text-green-600 flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-1.5 animate-pulse"></span>ออนไลน์อยู่ขณะนี้
+                        </p>
+                    </div>
+                    <button onclick="handleLogout()" class="bg-rose-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-rose-600">ออกจากระบบ</button>
+                </div>
+
+                <!-- พื้นที่แสดงรายชื่อผู้ลงทะเบียน -->
+                <div class="flex-grow overflow-y-auto mb-4">
+                    <div id="userListContainer" class="space-y-3">
+                        <!-- รายชื่อผู้ใช้งานจะถูกเพิ่มเข้ามาที่นี่โดย JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- แถบล่างจำลองสำหรับปุ่ม Home ของแอปมือถือ -->
+        <div class="h-6 bg-white flex justify-center items-center pb-2">
+            <div class="w-28 h-1 bg-slate-400 rounded-full"></div>
+        </div>
+    </div>
+
+    <!-- ส่วนของระบบควบคุมการทำงาน (JavaScript) -->
+    <script>
+        // ข้อมูลจำลองผู้ใช้งานเริ่มแรก (จำหลักการฐานข้อมูลในเครื่องด้วย LocalStorage)
+        let users = JSON.parse(localStorage.getItem('users')) || [
+            { name: "สมชาย แสนดี", user: "admin", pass: "1234" },
+            { name: "สมหญิง รักเรียน", user: "test", pass: "1234" }
+        ];
+
+        // บันทึกลงเครื่องผู้ใช้
+        function saveToStorage() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // ฟังก์ชันสลับหน้าแอป
+        function switchPage(pageId) {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.add('hidden');
+            
+            document.getElementById(pageId).classList.remove('hidden');
+
+            if(pageId === 'dashboardPage') {
+                renderUserList();
+            }
+        }
+
+        // ระบบลงทะเบียน
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const user = document.getElementById('regUser').value.trim().toLowerCase();
+            const pass = document.getElementById('regPass').value.trim();
+
+            if (!name || !user || !pass) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            // ตรวจสอบชื่อผู้ใช้ซ้ำ
+            const userExists = users.some(u => u.user === user);
+            if (userExists) {
+                alert('ชื่อผู้ใช้นี้มีคนใช้แล้วในระบบ!');
+                return;
+            }
+
+            // เพิ่มข้อมูลลงอาร์เรย์
+            users.push({ name, user, pass });
+            saveToStorage();
+            
+            alert('ลงทะเบียนสำเร็จแล้ว! กำลังนำคุญไปหน้าล็อกอิน');
+            
+            // ล้างค่าอินพุตเก่าออก
+            document.getElementById('regName').value = '';
+            document.getElementById('regUser').value = '';
+            document.getElementById('regPass').value = '';
+
+            switchPage('loginPage');
+        }
+
+        // ระบบล็อกอิน
+        function handleLogin() {
+            const userInput = document.getElementById('loginUser').value.trim().toLowerCase();
+            const passInput = document.getElementById('loginPass').value.trim();
+
+            const foundUser = users.find(u => u.user === userInput && u.pass === passInput);
+
+            if (foundUser) {
+                alert(`ยินดีต้อนรับคุณ ${foundUser.name}`);
+                // ล้างช่องกรอกล็อกอิน
+                document.getElementById('loginUser').value = '';
+                document.getElementById('loginPass').value = '';
+                // เข้าหน้าแดชบอร์ด
+                switchPage('dashboardPage');
+            } else {
+                alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้ลงทะเบียน');
+            }
+        }
+
+        // ระบบแสดงผลรายชื่อผู้ลงทะเบียนบน UI
+        function renderUserList() {
+            const container = document.getElementById('userListContainer');
+            container.innerHTML = ''; // ล้างข้อมูลเดิม
+
+            users.forEach((u, index) => {
+                const userCard = document.createElement('div');
+                userCard.className = "p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center space-x-3 shadow-sm";
+                userCard.innerHTML = `
+                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-slate-800 text-sm">${u.name}</p>
+                        <p class="text-xs text-gray-500">Username: <span class="font-mono text-slate-600">${u.user}</span></p>
+                    </div>
+                `;
+                container.appendChild(userCard);
+            });
+        }
+
+        // ออกจากระบบ
+        function handleLogout() {
+            alert('คุณออกจากระบบเสร็จสิ้น');
+            switchPage('loginPage');
+        }
+
+        // เริ่มต้นด้วยการเซฟข้อมูลตั้งต้นลงคลังข้อมูล
+        saveToStorage();
+    </script>
+</body>
+</html>
